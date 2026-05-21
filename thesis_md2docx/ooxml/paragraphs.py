@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from ..constants import BODY_TEXT_CENTER_TWIPS, BODY_TEXT_WIDTH_TWIPS, INLINE_CITATION_PATTERN
-from ..inline import split_inline_code, split_inline_math
+from ..inline import split_inline_code, split_inline_math, split_inline_segments
 from ..math.converter import MathConverter
 from ..toc import TocEntry
 from .text import citation_text_runs, inline_code_run_xml, text_runs
@@ -61,19 +61,31 @@ def paragraph_with_inline_math_xml(
     run_kwargs = run_kwargs or {}
     runs: list[str] = []
     code_size = int(run_kwargs.get("size")) if run_kwargs.get("size") else None
-    for segment_kind, segment_text in code_segments:
-        if segment_kind == "code":
-            runs.append(inline_code_run_xml(segment_text, size=code_size))
+    for segment in split_inline_segments(text):
+        segment_run_kwargs = dict(run_kwargs)
+        if segment.bold:
+            segment_run_kwargs["bold"] = True
+        if segment.italic:
+            segment_run_kwargs["italic"] = True
+
+        if segment.kind == "code":
+            runs.append(inline_code_run_xml(segment.value, size=code_size))
             continue
-        for kind, value in split_inline_math(segment_text):
-            if kind == "text":
-                runs.extend(citation_text_runs(value, run_kwargs=run_kwargs, reference_anchors=reference_anchors))
-                continue
-            omml = math_converter.get(value, display_mode=False) if math_converter else None
+        if segment.kind == "text":
+            runs.extend(
+                citation_text_runs(
+                    segment.value,
+                    run_kwargs=segment_run_kwargs,
+                    reference_anchors=reference_anchors,
+                )
+            )
+            continue
+        if segment.kind == "math":
+            omml = math_converter.get(segment.value, display_mode=False) if math_converter else None
             if omml:
                 runs.append(omml)
             else:
-                runs.append(run_text_xml(f"${value}$", **run_kwargs))
+                runs.append(run_text_xml(f"${segment.value}$", **segment_run_kwargs))
 
     return paragraph_xml(
         style=style,

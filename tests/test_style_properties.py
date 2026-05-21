@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from thesis_md2docx.media import MediaImage, MediaManager
+from thesis_md2docx.ooxml.paragraphs import paragraph_with_inline_math_xml
 from thesis_md2docx.styles.properties import (
     bold_complex,
     indent,
@@ -75,6 +76,19 @@ def test_text_runs_support_word_symbol_tokens() -> None:
         "<w:r><w:t>/m</w:t></w:r>",
         '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:t>-3</w:t></w:r>',
     ]
+
+
+def test_inline_bold_markup_can_span_inline_math() -> None:
+    xml = paragraph_with_inline_math_xml(
+        "**$q/p/c$ 分量分布。** 图 4-5 给出 $q/p/c$ 三个分量。",
+        run_kwargs={"size": 24},
+    )
+
+    assert "**" not in xml
+    assert "$q/p/c$" in xml
+    bold_rpr = '<w:rPr><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>'
+    assert f"{bold_rpr}<w:t>$q/p/c$</w:t>" in xml
+    assert f'{bold_rpr}<w:t xml:space="preserve"> 分量分布。</w:t>' in xml
 
 
 def test_xju_numbering_and_font_table_are_structured_specs() -> None:
