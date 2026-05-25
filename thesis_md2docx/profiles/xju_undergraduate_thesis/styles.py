@@ -215,7 +215,7 @@ def xju_style_catalog() -> StyleCatalog:
                 q_format=True,
                 paragraph_props=style_props(
                     justification("center"),
-                    spacing(before_lines=300, before=720, after_lines=200, after=480, line=288),
+                    spacing(before_lines=100, before=240, after_lines=200, after=480, line=288),
                 ),
                 run_props=style_props(
                     run_fonts(ascii="黑体", hansi="黑体", eastasia="黑体"),

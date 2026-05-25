@@ -477,7 +477,7 @@ def build_front_heading(
             "size": 32,
         }
         ppr_extra = (
-            spacing_xml(before_lines=300, before=720, after_lines=200, after=480)
+            spacing_xml(before_lines=100, before=240, after_lines=200, after=480)
             + '<w:rPr><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>'
         )
     else:
@@ -491,8 +491,8 @@ def build_front_heading(
         ppr_extra = (
             '<w:snapToGrid w:val="0"/>'
             + spacing_xml(
-                before_lines=300,
-                before=720,
+                before_lines=100,
+                before=240,
                 after_lines=200,
                 after=480,
             )
@@ -503,15 +503,15 @@ def build_front_heading(
     if page_break_before and not statement:
         if english:
             ppr_extra = (
-                spacing_xml(before_lines=300, before=720, after_lines=200, after=480)
+                spacing_xml(before_lines=100, before=240, after_lines=200, after=480)
                 + '<w:rPr><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>'
             )
         else:
             ppr_extra = (
                 '<w:snapToGrid w:val="0"/>'
                 + spacing_xml(
-                    before_lines=300,
-                    before=720,
+                    before_lines=100,
+                    before=240,
                     after_lines=200,
                     after=480,
                 )
